@@ -1,0 +1,148 @@
+
+<main class="min-h-screen w-full flex items-center justify-center p-4 font-sans">
+  <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl p-6 sm:p-8 max-w-lg w-full transform hover:scale-[1.01] transition-transform duration-300">
+    <div class="flex items-center space-x-4 mb-6">
+      <div class="bg-indigo-100 dark:bg-indigo-900/50 p-3 rounded-full">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-indigo-600 dark:text-indigo-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"></path><path d="m16 8-4 4-4-4"></path><path d="m16 14-4 4-4-4"></path></svg>
+      </div>
+      <div>
+        <h1 class="text-2xl font-bold text-gray-800 dark:text-white">AI Calorie Tracker</h1>
+        <p class="text-sm text-gray-500 dark:text-gray-400">Instant nutritional insights for your meals.</p>
+      </div>
+    </div>
+    
+    <div class="border-b border-gray-200 dark:border-gray-700 mb-6">
+      <nav class="flex -mb-px space-x-6" aria-label="Tabs">
+        <button (click)="selectTab('manual')" [class]="activeTab() === 'manual' ? 'border-indigo-500 text-indigo-600 dark:text-indigo-400' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-200 dark:hover:border-gray-500'" class="whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm transition-colors duration-200 focus:outline-none">
+          Manual
+        </button>
+        <button (click)="selectTab('ai-text')" [class]="activeTab() === 'ai-text' ? 'border-indigo-500 text-indigo-600 dark:text-indigo-400' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-200 dark:hover:border-gray-500'" class="whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm transition-colors duration-200 focus:outline-none">
+          AI Text
+        </button>
+        <button (click)="selectTab('image')" [class]="activeTab() === 'image' ? 'border-indigo-500 text-indigo-600 dark:text-indigo-400' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-200 dark:hover:border-gray-500'" class="whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm transition-colors duration-200 focus:outline-none">
+          AI Image
+        </button>
+      </nav>
+    </div>
+
+    @switch (activeTab()) {
+      @case ('manual') {
+        <form (ngSubmit)="onManualSubmit()" class="space-y-4">
+          <div>
+            <label for="foodName" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Food Name</label>
+            <input type="text" id="foodName" [value]="manualFoodName()" (input)="manualFoodName.set($any($event.target).value)" class="mt-1 block w-full px-3 py-2 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm text-gray-900 dark:text-white" placeholder="e.g., Apple">
+          </div>
+          <div>
+            <label for="quantity" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Quantity (grams)</label>
+            <input type="number" id="quantity" [value]="manualQuantity()" (input)="manualQuantity.set($any($event.target).value)" class="mt-1 block w-full px-3 py-2 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm text-gray-900 dark:text-white" placeholder="e.g., 100">
+          </div>
+          <button type="submit" [disabled]="!manualFoodName() || !manualQuantity() || isLoading()" class="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 disabled:bg-indigo-400 dark:disabled:bg-indigo-800 disabled:cursor-not-allowed transition-colors">
+            Calculate
+          </button>
+        </form>
+      }
+      @case ('ai-text') {
+        <form (ngSubmit)="onAiTextSubmit()" class="space-y-4">
+          <div>
+            <label for="aiPrompt" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Describe your meal</label>
+            <textarea id="aiPrompt" rows="3" [value]="aiPrompt()" (input)="aiPrompt.set($any($event.target).value)" class="mt-1 block w-full px-3 py-2 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm text-gray-900 dark:text-white" placeholder="e.g., 1 cup of cooked rice and 150g of grilled chicken"></textarea>
+          </div>
+          <button type="submit" [disabled]="!aiPrompt() || isLoading()" class="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 disabled:bg-indigo-400 dark:disabled:bg-indigo-800 disabled:cursor-not-allowed transition-colors">
+            Analyze with AI
+          </button>
+        </form>
+      }
+      @case ('image') {
+        <form (ngSubmit)="onImageSubmit()" class="space-y-4">
+          <div>
+            <label for="imageUpload" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Upload an image</label>
+            <div class="mt-1 flex justify-center px-6 pt-5 pb-6 border-2 border-gray-300 dark:border-gray-600 border-dashed rounded-md">
+              <div class="space-y-1 text-center">
+                @if (imagePreviewUrl()) {
+                  <img [src]="imagePreviewUrl()" alt="Image preview" class="mx-auto h-24 w-24 object-cover rounded-md">
+                } @else {
+                  <svg class="mx-auto h-12 w-12 text-gray-400" stroke="currentColor" fill="none" viewBox="0 0 48 48" aria-hidden="true"><path d="M28 8H12a4 4 0 00-4 4v20m32-12v8m0 4v.01M28 8L20 16m-6-2l-6 6v4m12 0l6-6m-6 6l-6-6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+                }
+                <div class="flex text-sm text-gray-600 dark:text-gray-400">
+                  <label for="imageUploadInput" class="relative cursor-pointer bg-white dark:bg-gray-700 rounded-md font-medium text-indigo-600 dark:text-indigo-400 hover:text-indigo-500 focus-within:outline-none focus-within:ring-2 focus-within:ring-offset-2 dark:focus-within:ring-offset-gray-800 focus-within:ring-indigo-500">
+                    <span>Upload a file</span>
+                    <input id="imageUploadInput" name="imageUpload" type="file" class="sr-only" (change)="onFileChange($event)" accept="image/*">
+                  </label>
+                  <p class="pl-1">or drag and drop</p>
+                </div>
+                <p class="text-xs text-gray-500 dark:text-gray-500">PNG, JPG, GIF up to 10MB</p>
+              </div>
+            </div>
+          </div>
+          <div>
+            <label for="imageQuantity" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Describe quantity</label>
+            <input type="text" id="imageQuantity" [value]="imageQuantity()" (input)="imageQuantity.set($any($event.target).value)" class="mt-1 block w-full px-3 py-2 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm text-gray-900 dark:text-white" placeholder="e.g., 1 bowl or 2 pieces">
+          </div>
+          <button type="submit" [disabled]="!imageFile() || !imageQuantity() || isLoading()" class="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 disabled:bg-indigo-400 dark:disabled:bg-indigo-800 disabled:cursor-not-allowed transition-colors">
+            Scan Image with AI
+          </button>
+        </form>
+      }
+    }
+
+    <div class="mt-6">
+      @if (isLoading()) {
+        <div class="flex justify-center items-center p-4">
+          <svg class="animate-spin -ml-1 mr-3 h-8 w-8 text-indigo-600 dark:text-indigo-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+          <span class="text-gray-700 dark:text-gray-300">Analyzing...</span>
+        </div>
+      }
+
+      @if (error()) {
+        <div class="bg-red-100 dark:bg-red-900/50 border-l-4 border-red-500 text-red-700 dark:text-red-300 p-4 rounded-md" role="alert">
+          <p class="font-bold">Error</p>
+          <p>{{ error() }}</p>
+        </div>
+      }
+      
+      @if (result(); as res) {
+        <div class="bg-gray-50 dark:bg-gray-700/50 p-4 sm:p-6 rounded-lg border border-gray-200 dark:border-gray-700 animate-fade-in">
+          <h2 class="text-xl font-bold text-gray-900 dark:text-white capitalize">{{ res.food }}</h2>
+          <p class="text-sm text-gray-500 dark:text-gray-400 mb-4">{{ res.quantity }}g
+            @if(res.confidence) {
+              <span class="ml-2 text-xs font-mono bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-300 px-2 py-0.5 rounded-full">Confidence: {{ (res.confidence * 100).toFixed(0) }}%</span>
+            }
+          </p>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 text-center">
+            <div class="bg-red-100 dark:bg-red-900/40 p-3 rounded-lg">
+              <p class="text-xs text-red-800 dark:text-red-300 font-semibold">Calories</p>
+              <p class="text-xl font-bold text-red-900 dark:text-red-200">{{ res.calories.toFixed(1) }}</p>
+              <p class="text-xs text-red-600 dark:text-red-400">kcal</p>
+            </div>
+            <div class="bg-sky-100 dark:bg-sky-900/40 p-3 rounded-lg">
+              <p class="text-xs text-sky-800 dark:text-sky-300 font-semibold">Protein</p>
+              <p class="text-xl font-bold text-sky-900 dark:text-sky-200">{{ (res.protein ?? 0).toFixed(1) }}</p>
+              <p class="text-xs text-sky-600 dark:text-sky-400">grams</p>
+            </div>
+            <div class="bg-amber-100 dark:bg-amber-900/40 p-3 rounded-lg">
+              <p class="text-xs text-amber-800 dark:text-amber-300 font-semibold">Carbs</p>
+              <p class="text-xl font-bold text-amber-900 dark:text-amber-200">{{ (res.carbs ?? 0).toFixed(1) }}</p>
+              <p class="text-xs text-amber-600 dark:text-amber-400">grams</p>
+            </div>
+            <div class="bg-lime-100 dark:bg-lime-900/40 p-3 rounded-lg">
+              <p class="text-xs text-lime-800 dark:text-lime-300 font-semibold">Fat</p>
+              <p class="text-xl font-bold text-lime-900 dark:text-lime-200">{{ (res.fat ?? 0).toFixed(1) }}</p>
+              <p class="text-xs text-lime-600 dark:text-lime-400">grams</p>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+</main>
+
+<style>
+  @keyframes fade-in {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .animate-fade-in {
+    animation: fade-in 0.5s ease-out forwards;
+  }
+</style>

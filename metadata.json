@@ -1,0 +1,5 @@
+{
+  "name": "AI Calorie Tracker",
+  "description": "An intelligent calorie tracker that calculates nutritional information from text, manual input, or images using AI.",
+  "requestFramePermissions": []
+}
